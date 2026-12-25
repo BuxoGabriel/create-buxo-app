@@ -10,8 +10,8 @@ Scaffolds a new website and sets up its repo, like `create-next-app`, but with m
 - **Building-block components**: buttons, cards, text fields, dialog, tags, chips, top bar, nav
   drawer, footer, theme toggle, plus a `/styleguide` page that shows them all
 - SEO plumbing: `pageMetadata()`, JSON-LD, sitemap, robots, manifest, share image
-- **Optional boilerplate**, asked for at scaffold time: Stripe payments, auth (Better Auth), and db
-  request/response wrappers, plus a `TODO.md` listing what is left to connect them
+- **Optional boilerplate**, asked for at scaffold time: Stripe payments, auth (Better Auth), db
+  request/response wrappers, and a contact form, plus a `TODO.md` listing what is left to connect them
 - **Repo setup**: `git init`, first commit on `main`, a `canary` branch, and optionally a GitHub repo
 
 ## Use
@@ -36,25 +36,25 @@ Every question has a flag, and `--yes` takes the defaults without asking:
 create-buxo-app my-site --yes
 create-buxo-app bakery --name "Riverside Community Bakery" --primary "#a7c3d9" --secondary "#f8b8d5"
 create-buxo-app client-site --github private --owner Some-Org
-create-buxo-app shop --stripe --auth --db
+create-buxo-app shop --stripe --auth --db --contact
 create-buxo-app sketch --yes --no-install --no-git
 ```
 
-| Flag                               | Default              | What                                                    |
-| ---------------------------------- | -------------------- | ------------------------------------------------------- |
-| `directory`                        | asked                | Where to create it. Also becomes the package/repo name  |
-| `--name`, `--description`          | from directory       | Site name and description (metadata, footer, README)    |
-| `--short-name`, `--author`         | derived, git user    | Home-screen label; author in metadata                   |
-| `--primary`                        | `#3b6ea5`            | Primary seed color                                      |
-| `--secondary`, `--tertiary`        | derived from primary | Optional extra seeds                                    |
-| `--variant`, `--contrast`          | `tonal-spot`, `0`    | Material scheme variant; contrast from -1 to 1          |
-| `--stripe`, `--auth`, `--db`       | asked (none w/ -y)   | Optional boilerplate, see below. `--no-<name>` skips it |
-| `--no-install`                     | installs             | Skip `pnpm install`, theme generation, and formatting   |
-| `--no-git`                         | git on               | Skip `git init` and the first commit                    |
-| `--default-branch`                 | `main`               | Branch CI protects                                      |
-| `--dev-branch` / `--no-dev-branch` | `canary`             | Branch checked out after the first commit               |
-| `--github private\|public\|none`   | asked (`none` w/ -y) | Create the repo with `gh` and push both branches        |
-| `--owner`                          | your gh account      | GitHub user or org for the repo                         |
+| Flag                                      | Default              | What                                                    |
+| ----------------------------------------- | -------------------- | ------------------------------------------------------- |
+| `directory`                               | asked                | Where to create it. Also becomes the package/repo name  |
+| `--name`, `--description`                 | from directory       | Site name and description (metadata, footer, README)    |
+| `--short-name`, `--author`                | derived, git user    | Home-screen label; author in metadata                   |
+| `--primary`                               | `#3b6ea5`            | Primary seed color                                      |
+| `--secondary`, `--tertiary`               | derived from primary | Optional extra seeds                                    |
+| `--variant`, `--contrast`                 | `tonal-spot`, `0`    | Material scheme variant; contrast from -1 to 1          |
+| `--stripe`, `--auth`, `--db`, `--contact` | asked (none w/ -y)   | Optional boilerplate, see below. `--no-<name>` skips it |
+| `--no-install`                            | installs             | Skip `pnpm install`, theme generation, and formatting   |
+| `--no-git`                                | git on               | Skip `git init` and the first commit                    |
+| `--default-branch`                        | `main`               | Branch CI protects                                      |
+| `--dev-branch` / `--no-dev-branch`        | `canary`             | Branch checked out after the first commit               |
+| `--github private\|public\|none`          | asked (`none` w/ -y) | Create the repo with `gh` and push both branches        |
+| `--owner`                                 | your gh account      | GitHub user or org for the repo                         |
 
 Needs `pnpm` and `git` on the PATH, and `gh` (logged in) for `--github`. Problems that can be
 caught early (directory not empty, bad color, repo name taken) stop the run before anything is
@@ -65,11 +65,12 @@ written.
 Each one is asked for (one checkbox prompt), or set with its flag. With `--yes`, none is added unless
 its flag is given.
 
-| Flag       | Adds                                                                                                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--stripe` | `stripe` client, a Checkout server action, and a signature-checked webhook route                                                                                        |
-| `--auth`   | Better Auth on Postgres through Drizzle: config with optional Google sign-in, schema and client, `db:*` scripts, starter sign-in page, `src/proxy.ts`                   |
-| `--db`     | Only the DAO wrappers: `DaoResponse<T>` success/fail states, `createDaoSuccess`/`createDaoError`, `dbTryCatchResponseWrapper`, `renderError`. No database client or ORM |
+| Flag        | Adds                                                                                                                                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--stripe`  | `stripe` client, a Checkout server action, and a signature-checked webhook route                                                                                        |
+| `--auth`    | Better Auth on Postgres through Drizzle: config with optional Google sign-in, schema and client, `db:*` scripts, starter sign-in page, `src/proxy.ts`                   |
+| `--db`      | Only the DAO wrappers: `DaoResponse<T>` success/fail states, `createDaoSuccess`/`createDaoError`, `dbTryCatchResponseWrapper`, `renderError`. No database client or ORM |
+| `--contact` | `/contact` page with a form: server action that emails each message with Resend, zod validation, Vercel BotID, and a honeypot field                                     |
 
 `--auth` is the feature that brings a database: it assumes Postgres with Drizzle ORM and adds the
 client, the schema for Better Auth's tables, and the migration scripts. `--db` alone stays wrappers
@@ -116,7 +117,7 @@ are committed exactly as stored.
 uv run pytest                                     # tests for the tool itself
 uv run create-buxo-app /tmp/try-it --yes          # try the working copy
 cd /tmp/try-it && pnpm check && pnpm build        # the real test of a template change
-uv run create-buxo-app /tmp/try-all --yes --stripe --auth --db   # same, for the feature files
+uv run create-buxo-app /tmp/try-all --yes --stripe --auth --db --contact   # same, for the feature files
 ```
 
 ### Version pins to revisit
@@ -126,3 +127,6 @@ uv run create-buxo-app /tmp/try-all --yes --stripe --auth --db   # same, for the
   can't resolve.
 - `pnpm-workspace.yaml` allows ESLint 10 for `eslint-config-next`'s React plugins, whose peer ranges
   still stop at 9 (ESLint 9 itself is now deprecated).
+- `--auth` projects override the esbuild under `drizzle-kit`'s `@esbuild-kit/core-utils`
+  (`overrides` in `features.py`), which is pinned to a vulnerable version. Drop the override once
+  `drizzle-kit` no longer depends on that package.

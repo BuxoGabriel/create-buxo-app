@@ -297,6 +297,7 @@ def write_project(target: Path, options: ProjectOptions) -> list[Path]:
                 feature_set.scripts(options.features),
             ),
         )
+        amend("pnpm-workspace.yaml", lambda text: text + feature_set.render_overrides(options.features))
         amend(".prettierignore", lambda text: text + feature_set.render_prettier_ignore(options.features))
         amend(".env.example", lambda text: text + feature_set.render_env(options.features))
         amend("CLAUDE.md", lambda text: text + feature_set.render_claude_section(options.features))

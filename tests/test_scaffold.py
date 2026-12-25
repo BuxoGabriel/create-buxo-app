@@ -202,7 +202,8 @@ def test_db_feature_is_only_the_wrappers(tmp_path):
     package = (tmp_path / "package.json").read_text()
     assert "drizzle" not in package and '"pg"' not in package and "db:generate" not in package
     assert not (tmp_path / "src/db").exists() and not (tmp_path / "drizzle.config.ts").exists()
-    assert (tmp_path / ".prettierignore").read_text() == (TEMPLATE_DIR / "dot_prettierignore").read_text()
+    for shared, source in ((".prettierignore", "dot_prettierignore"), ("pnpm-workspace.yaml", "pnpm-workspace.yaml")):
+        assert (tmp_path / shared).read_text() == (TEMPLATE_DIR / source).read_text(), shared
 
     todo = (tmp_path / "TODO.md").read_text()
     assert todo.startswith("# TODO: finish connecting database\n")
@@ -236,12 +237,38 @@ def test_auth_feature_brings_postgres_and_drizzle(tmp_path):
 
     assert "\nDATABASE_URL=\n" in (tmp_path / ".env.example").read_text()
     assert (tmp_path / ".prettierignore").read_text().endswith("\ndrizzle/meta\n")
+    assert "\noverrides:\n" in (tmp_path / "pnpm-workspace.yaml").read_text()
     todo = (tmp_path / "TODO.md").read_text()
     assert "`DATABASE_URL`" in todo and "pnpm db:migrate" in todo
 
 
+def test_contact_feature(tmp_path):
+    _project(tmp_path, "contact")
+    for expected in (
+        "src/app/contact/page.tsx",
+        "src/app/contact/contact-form.tsx",
+        "src/actions/contact-action.ts",
+        "src/lib/contact.ts",
+        "src/instrumentation-client.ts",
+        "src/tests/contact.test.ts",
+    ):
+        assert (tmp_path / expected).is_file(), expected
+
+    package = json.loads((tmp_path / "package.json").read_text())
+    assert {"botid", "resend", "zod"} <= set(package["dependencies"])
+    assert "server-only" not in package["dependencies"]
+    # it has no src/lib/server/ files, so the rule about them stays out of CLAUDE.md
+    assert "server-only" not in (tmp_path / "CLAUDE.md").read_text()
+
+    env = (tmp_path / ".env.example").read_text()
+    todo = (tmp_path / "TODO.md").read_text()
+    assert todo.startswith("# TODO: finish connecting contact form\n")
+    for variable in ("RESEND_API_KEY", "CONTACT_FROM", "CONTACT_EMAIL"):
+        assert f"\n{variable}=\n" in env and f"`{variable}`" in todo, variable
+
+
 def test_all_features(tmp_path):
-    written = _project(tmp_path, "db", "stripe", "auth")  # order given doesn't matter
+    written = _project(tmp_path, "contact", "db", "stripe", "auth")  # order given doesn't matter
     for expected in (
         "src/lib/server/stripe.ts",
         "src/actions/checkout-action.ts",
@@ -269,19 +296,20 @@ def test_all_features(tmp_path):
         assert f"\n{variable}\n" in env, variable
 
     todo = (tmp_path / "TODO.md").read_text()
-    assert todo.startswith("# TODO: finish connecting Stripe payments, auth and database\n")
+    assert todo.startswith("# TODO: finish connecting Stripe payments, auth, database and contact form\n")
     headings = re.findall(r"^## (.+)$", todo, flags=re.MULTILINE)
     assert headings == [
         "Stripe payments",
         "Auth",
         "Database",
+        "Contact form",
         "Auth + database",
         "Stripe + database",
         "Stripe + auth",
         "Before the first deploy",
     ]
     # every variable the TODO asks for is in .env.example (BETTER_AUTH_URL as a commented example)
-    variables = set(re.findall(r"`((?:STRIPE|BETTER_AUTH|GOOGLE|DATABASE)_[A-Z_]+)`", todo))
+    variables = set(re.findall(r"`((?:STRIPE|BETTER_AUTH|GOOGLE|DATABASE|RESEND|CONTACT)_[A-Z_]+)`", todo))
     assert {"DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID"} <= variables
     # auth brought the database, so the db checklist no longer asks the dev to choose one
     assert "Choose a database" not in todo and "came with auth" in todo
