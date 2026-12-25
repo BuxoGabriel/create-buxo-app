@@ -7,14 +7,15 @@ is what to know before changing things.
 ## Commands
 
 - `uv run pytest` — tests for the tool (fast, no network, no pnpm)
-- `uv run create-buxo-app <dir> --yes [--stripe --auth --db]` — scaffold from the working copy
+- `uv run create-buxo-app <dir> --yes [--stripe --auth --db --contact]` — scaffold from the
+  working copy
 - In a scaffolded project: `pnpm check && pnpm build` — the only real test of a template change
 
 There are two languages here: the tool is Python (`uv`, never pip), the template is a pnpm project
 (never npm).
 
 CI (`.github/workflows/ci.yml`) runs pytest on Python 3.11 and 3.13, then scaffolds the base project,
-each feature alone, and all three together, and runs `pnpm check`, `pnpm theme --check`, and
+each feature alone, and all of them together, and runs `pnpm check`, `pnpm theme --check`, and
 `pnpm build` in each. A new feature needs a row in its `scaffold` matrix.
 
 ## Layout
@@ -23,9 +24,9 @@ each feature alone, and all three together, and runs `pnpm check`, `pnpm theme -
   (pnpm install, theme, prettier, git, gh). `gather()` builds a `Plan`, `execute()` runs it.
 - `src/create_buxo_app/scaffold.py` — pure rendering: `ProjectOptions`, `_tokens()`,
   `write_project()`. No prompts, no subprocesses, so it is what the tests exercise.
-- `src/create_buxo_app/features.py` — the optional boilerplate (`stripe`, `auth`, `db`): each
-  feature's dependencies, scripts, env vars, README rows, and TODO.md checklist, plus `COMBOS` for
-  pairs.
+- `src/create_buxo_app/features.py` — the optional boilerplate (`stripe`, `auth`, `db`, `contact`):
+  each feature's dependencies, scripts, env vars, README rows, and TODO.md checklist, plus
+  `COMBOS` for pairs.
 - `src/create_buxo_app/template/` — the base project, copied as is.
 - `src/create_buxo_app/features/<key>/` — files a feature lays over the template.
   `features/db+auth/` is only added when both are picked.
@@ -72,7 +73,8 @@ each feature alone, and all three together, and runs `pnpm check`, `pnpm theme -
 
 ## Verifying a feature change
 
-`uv run pytest`, then scaffold with `--stripe --auth --db`, run `pnpm check && pnpm build`, and for
-single features run `tsc --noEmit` and `eslint .` as well (each must compile without the others).
+`uv run pytest`, then scaffold with `--stripe --auth --db --contact`, run `pnpm check && pnpm build`,
+and for single features run `tsc --noEmit` and `eslint .` as well (each must compile without the
+others).
 For runtime checks under `pnpm start`, auth needs `BETTER_AUTH_SECRET` and a `DATABASE_URL` pointing
 at a Postgres with the migrations applied (`pnpm db:generate && pnpm db:migrate`).

@@ -53,8 +53,10 @@ jobs:
             flags: --auth
           - name: db
             flags: --db
+          - name: contact
+            flags: --contact
           - name: all features
-            flags: --stripe --auth --db
+            flags: --stripe --auth --db --contact
 
     steps:
       - name: Check out code
