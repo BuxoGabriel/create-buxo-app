@@ -46,8 +46,8 @@ each feature alone, and all of them together, and runs `pnpm check`, `pnpm theme
   (`test_no_features_adds_nothing`). Feature-specific content goes in `features.py` or
   `features/`, never into the base template behind a condition.
 - A feature file may not overwrite a base template file (`write_project()` raises). Shared files
-  (`package.json`, `.env.example`, `CLAUDE.md`, README via `__FEATURES_SECTION__`) are amended in
-  `write_project()`.
+  (`package.json`, `.env.example`, `CLAUDE.md`, `pnpm-workspace.yaml`, README via
+  `__FEATURES_SECTION__`) are amended in `write_project()`.
 - Adding a feature: a `Feature` in `features.py` (add it to `ALL`), its files under
   `features/<key>/`, a `Combo` for anything that depends on another feature, and a test. The CLI
   flag and the prompt entry come from `ALL` automatically.

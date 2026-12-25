@@ -202,7 +202,8 @@ def test_db_feature_is_only_the_wrappers(tmp_path):
     package = (tmp_path / "package.json").read_text()
     assert "drizzle" not in package and '"pg"' not in package and "db:generate" not in package
     assert not (tmp_path / "src/db").exists() and not (tmp_path / "drizzle.config.ts").exists()
-    assert (tmp_path / ".prettierignore").read_text() == (TEMPLATE_DIR / "dot_prettierignore").read_text()
+    for shared, source in ((".prettierignore", "dot_prettierignore"), ("pnpm-workspace.yaml", "pnpm-workspace.yaml")):
+        assert (tmp_path / shared).read_text() == (TEMPLATE_DIR / source).read_text(), shared
 
     todo = (tmp_path / "TODO.md").read_text()
     assert todo.startswith("# TODO: finish connecting database\n")
@@ -236,6 +237,7 @@ def test_auth_feature_brings_postgres_and_drizzle(tmp_path):
 
     assert "\nDATABASE_URL=\n" in (tmp_path / ".env.example").read_text()
     assert (tmp_path / ".prettierignore").read_text().endswith("\ndrizzle/meta\n")
+    assert "\noverrides:\n" in (tmp_path / "pnpm-workspace.yaml").read_text()
     todo = (tmp_path / "TODO.md").read_text()
     assert "`DATABASE_URL`" in todo and "pnpm db:migrate" in todo
 

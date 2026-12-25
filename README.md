@@ -127,3 +127,6 @@ uv run create-buxo-app /tmp/try-all --yes --stripe --auth --db --contact   # sam
   can't resolve.
 - `pnpm-workspace.yaml` allows ESLint 10 for `eslint-config-next`'s React plugins, whose peer ranges
   still stop at 9 (ESLint 9 itself is now deprecated).
+- `--auth` projects override the esbuild under `drizzle-kit`'s `@esbuild-kit/core-utils`
+  (`overrides` in `features.py`), which is pinned to a vulnerable version. Drop the override once
+  `drizzle-kit` no longer depends on that package.
